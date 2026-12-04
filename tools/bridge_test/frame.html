@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Embedded apply form</title></head>
+<body style="font: 13px system-ui, sans-serif">
+<form id="gf">
+  <label>First name <input id="fname" name="first_name"></label><br>
+  <textarea id="fcover" name="cover" placeholder="Cover letter (frame)"></textarea><br>
+  <input type="file" id="ffile" name="resume"> <span id="ffname"></span>
+  <button type="submit">Submit application</button>
+</form>
+<script>
+  document.getElementById('ffile').addEventListener('change', (e) => { document.getElementById('ffname').textContent = [...e.target.files].map((f) => f.name).join(', '); });
+  document.getElementById('gf').addEventListener('submit', (e) => e.preventDefault());
+</script>
+<script src="/gm-shim.js"></script>
+<script src="/claude-bridge.user.js"></script>
+</body>
+</html>

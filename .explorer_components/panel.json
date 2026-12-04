@@ -1,0 +1,37 @@
+{
+  "services": {
+    "bridge": {
+      "run": ".venv\\Scripts\\python.exe -I tools\\browser_bridge.py start",
+      "stop": ".venv\\Scripts\\python.exe -I tools\\browser_bridge.py stop",
+      "health": "http://127.0.0.1:8766/ping"
+    }
+  },
+  "actions": {
+    "userscript": { "open": "http://127.0.0.1:8766/claude-bridge.user.js", "needs": ["bridge"] },
+    "bridge-log": { "open": "automation\\logs\\browser-bridge.log" },
+    "events-log": { "open": "automation\\logs\\bridge-events.jsonl" },
+    "docs": { "open": "tools\\BRIDGE.md" },
+    "tests": { "run": ".venv\\Scripts\\python.exe -I tools\\test_browser_bridge.py" }
+  },
+  "values": {
+    "tabs": { "run": ".venv\\Scripts\\python.exe -I tools\\browser_bridge.py summary", "every": 10 }
+  },
+  "widgets": [
+    { "type": "status", "service": "bridge", "label": "Мост" },
+    { "type": "text", "icon": "app-window", "text": "{tabs}", "tooltip": "Вкладки, которыми поделились с Claude" },
+    { "type": "separator" },
+    { "type": "button", "icon": "play", "tooltip": "Включить мост", "do": "start", "pin": true },
+    { "type": "button", "icon": "square", "tooltip": "Выключить мост", "do": "stop", "pin": true },
+    { "type": "button", "icon": "download", "tooltip": "Установить / обновить userscript в Tampermonkey", "do": "userscript" },
+    {
+      "type": "menu", "icon": "ellipsis", "tooltip": "Ещё",
+      "items": [
+        { "label": "Лог моста", "do": "bridge-log" },
+        { "label": "Лог событий вкладок", "do": "events-log" },
+        { "label": "Документация (BRIDGE.md)", "do": "docs" },
+        { "label": "Тесты", "do": "tests" },
+        { "label": "Перезапустить мост", "do": "restart" }
+      ]
+    }
+  ]
+}

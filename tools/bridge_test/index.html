@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bridge test</title>
+<style>
+  body { font: 14px system-ui, sans-serif; margin: 16px 16px 80px; max-width: 900px; }
+  section { border: 1px solid #ccc; padding: 8px; margin: 8px 0; }
+  [contenteditable] { border: 1px solid #888; min-height: 40px; padding: 4px; }
+  #dialog { position: fixed; top: 30%; left: 30%; background: #fff; border: 2px solid #333; padding: 16px; }
+</style>
+</head>
+<body>
+<h1 id="h">Test page</h1>
+<main>
+  <p id="where"></p>
+  <section><b>React form</b><div id="root">React did not load</div></section>
+  <section>
+    <b>Message (contenteditable)</b>
+    <div id="ce" contenteditable="true" role="textbox" aria-label="Write a message"></div>
+    <div>mirror: <span id="ce-mirror"></span></div>
+  </section>
+  <section>
+    <label><input type="checkbox" id="agree" name="agree"> I agree</label>
+    <label><input type="radio" name="lvl" value="b1"> B1</label>
+    <label><input type="radio" name="lvl" value="b2"> B2</label>
+    <input type="password" id="pw" name="password" placeholder="Password">
+  </section>
+  <form id="f">
+    <input id="plain" name="plain" placeholder="Plain field">
+    <input type="file" id="cvfile" name="cv"> <span id="cvname"></span>
+    <button type="submit" id="send">Send</button>
+  </form>
+  <p>sent: <span id="sent">0</span></p>
+  <section>
+    <button id="spa">SPA go</button>
+    <a id="page2" href="/app/page2">Page 2</a>
+    <a id="cross" href="#">Other origin</a>
+    <button id="dlg">Open dialog</button>
+    <button id="msg">New message</button>
+  </section>
+  <div id="thread" class="msg-s-message-list"></div>
+  <section><b>Cross-origin iframe</b><br><iframe id="fr" width="600" height="200"></iframe></section>
+</main>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+  const other = location.hostname === 'localhost' ? '127.0.0.1' : 'localhost';
+  const port = location.port;
+  document.getElementById('where').textContent = location.href;
+  document.getElementById('cross').href = `http://${other}:${port}/app/cross`;
+  document.getElementById('fr').src = `http://${other}:${port}/frame.html`;
+  let sent = 0, spa = 0, msgs = 0;
+  document.getElementById('f').addEventListener('submit', (e) => { e.preventDefault(); document.getElementById('sent').textContent = ++sent; });
+  document.getElementById('cvfile').addEventListener('change', (e) => { document.getElementById('cvname').textContent = [...e.target.files].map((f) => f.name + ' ' + f.size).join(', '); });
+  document.getElementById('ce').addEventListener('input', (e) => { document.getElementById('ce-mirror').textContent = e.target.innerText; });
+  document.getElementById('spa').addEventListener('click', () => {
+    spa++;
+    history.pushState({}, '', '/app/spa/' + spa);
+    document.getElementById('h').textContent = 'SPA page ' + spa;
+    document.title = 'SPA ' + spa;
+  });
+  document.getElementById('dlg').addEventListener('click', () => {
+    const d = document.createElement('div');
+    d.id = 'dialog'; d.setAttribute('role', 'dialog');
+    d.textContent = 'Are you sure you want to discard this message?';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 4000);
+  });
+  document.getElementById('msg').addEventListener('click', () => {
+    const m = document.createElement('div');
+    m.className = 'msg-s-event-listitem';
+    m.textContent = 'Recruiter: thanks, could you send your CV? #' + (++msgs);
+    document.getElementById('thread').appendChild(m);
+  });
+  if (window.React) {
+    const e = React.createElement;
+    function App() {
+      const [name, setName] = React.useState('');
+      const [cover, setCover] = React.useState('');
+      const [lang, setLang] = React.useState('');
+      return e('div', null,
+        e('label', null, 'Full name ', e('input', { id: 'rname', value: name, onChange: (ev) => setName(ev.target.value) })),
+        e('span', { id: 'rname-state' }, ' state:' + name), e('br'),
+        e('textarea', { id: 'rcover', placeholder: 'Cover letter', value: cover, onChange: (ev) => setCover(ev.target.value) }),
+        e('span', { id: 'rcover-state' }, ' state:' + cover.length), e('br'),
+        e('select', { id: 'rlang', 'aria-label': 'Language', value: lang, onChange: (ev) => setLang(ev.target.value) },
+          e('option', { value: '' }, '—'), e('option', { value: 'en' }, 'English'), e('option', { value: 'pl' }, 'Polish')),
+        e('span', { id: 'rlang-state' }, ' state:' + lang));
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(e(App));
+  }
+</script>
+<script src="/gm-shim.js"></script>
+<script src="/claude-bridge.user.js"></script>
+</body>
+</html>
